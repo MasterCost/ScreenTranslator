@@ -1,0 +1,4 @@
+PySide6>=6.10
+requests
+Pillow
+pytesseract

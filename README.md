@@ -1,0 +1,2 @@
+# ScreenTranslator-
+แปลภาษาจากภาพหน้าจอ

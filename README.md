@@ -1,6 +1,9 @@
 # ScreenTranslator-
 แปลภาษาจากภาพหน้าจอ
 
+โหลด .exe ได้ที่ Google Drive นี้
+https://drive.google.com/file/d/1hEXGBr4ni4dsap_0qd8ht4UVx5xiUDZ6/view?usp=sharing
+
 โปรแกรมแปลภาษาจากภาพหน้าจอ (Windows 10/11)
 
 ติดตั้ง (ครั้งแรกครั้งเดียว)

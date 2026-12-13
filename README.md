@@ -2,7 +2,7 @@
 แปลภาษาจากภาพหน้าจอ
 
 โหลด .exe ได้ที่ Google Drive นี้
-https://drive.google.com/file/d/1hEXGBr4ni4dsap_0qd8ht4UVx5xiUDZ6/view?usp=sharing
+https://drive.google.com/file/d/1LFm06vXqbF4tv0WHH2fGuT9cXAkgFDHG/view?usp=drive_link
 
 โปรแกรมแปลภาษาจากภาพหน้าจอ (Windows 10/11)
 

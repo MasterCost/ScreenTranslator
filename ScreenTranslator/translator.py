@@ -21,7 +21,10 @@ import engines
 import hotkey
 import watcher
 
-CONFIG_FILE = Path(__file__).with_name("config.json")
+# เก็บค่าตั้งค่าไว้ในโฟลเดอร์ของผู้ใช้ (เขียนได้เสมอ และไม่หายเมื่อย้ายหรือแตกไฟล์โปรแกรมใหม่)
+APP_DIR = Path(os.environ.get("APPDATA") or Path.home() / ".config") / "ScreenTranslator"
+CONFIG_FILE = APP_DIR / "config.json"
+LEGACY_CONFIG = Path(__file__).with_name("config.json")  # ที่เก็บเดิม อ่านมาใช้ต่อให้
 DEFAULTS = {
     "mode": "google", "source": "อังกฤษ", "target": "ไทย", "opacity": 85, "color": 0,
     "font_size": 15, "api_key": "", "model": engines.AI_MODELS[0], "tesseract": "", "compact": False,
@@ -46,20 +49,35 @@ def to_png(pixmap):
 
 
 def load_config():
-    try:
-        cfg = {**DEFAULTS, **json.loads(CONFIG_FILE.read_text(encoding="utf-8"))}
-        if cfg["model"] == "gemini-3.8-flash":  # ค่าเริ่มต้นเดิม โควตาฟรีน้อย
-            cfg["model"] = DEFAULTS["model"]
-        return cfg
-    except (OSError, ValueError):
-        return dict(DEFAULTS)
+    cfg = dict(DEFAULTS)
+    for path in (CONFIG_FILE, LEGACY_CONFIG):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        for key, default in DEFAULTS.items():
+            value = data.get(key)
+            numbers = isinstance(value, (int, float)) and isinstance(default, (int, float))
+            if isinstance(value, type(default)) or (numbers and not isinstance(value, bool)):
+                cfg[key] = value
+        break
+    if cfg["model"] == "gemini-3.8-flash":  # ค่าเริ่มต้นเดิม โควตาฟรีน้อย
+        cfg["model"] = DEFAULTS["model"]
+    return cfg
 
 
 def save_config(cfg):
+    """บันทึกลงไฟล์ คืน None ถ้าสำเร็จ หรือข้อความผิดพลาด"""
     try:
-        CONFIG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
-    except OSError:
-        pass
+        APP_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = CONFIG_FILE.with_suffix(".tmp")  # เขียนไฟล์ชั่วคราวก่อนแล้วค่อยสลับ กันไฟล์พังถ้าโปรแกรมดับกลางทาง
+        tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, CONFIG_FILE)
+    except OSError as e:
+        return str(e)
+    return None
 
 
 class HotkeyFilter(QAbstractNativeEventFilter):
@@ -363,6 +381,7 @@ class MainWindow(QWidget):
 
     def toggle_compact(self):
         self.set_compact(not self.cfg["compact"])
+        self.persist()
 
     def set_compact(self, compact):
         """ซ่อนปุ่มและการตั้งค่าทั้งหมด เหลือคำแปลกับปุ่ม แสดง"""
@@ -416,6 +435,7 @@ class MainWindow(QWidget):
     def next_color(self):
         self.cfg["color"] = (self.cfg["color"] + 1) % len(TEXT_COLORS)
         self.apply_style()
+        self.persist()
 
     # ลากย้ายหน้าต่างด้วยพื้นที่ว่าง
     def mousePressEvent(self, e):
@@ -441,7 +461,11 @@ class MainWindow(QWidget):
             self.change_hotkey(dialog.hotkey_text())
             self.cfg["hide_from_capture"] = dialog.hide_capture.isChecked()
             self.apply_capture_setting()
-            self.persist()
+            error = self.persist()
+            if error:
+                QMessageBox.warning(self, "บันทึกการตั้งค่าไม่สำเร็จ", f"{CONFIG_FILE}\n{error}")
+            else:
+                self.status.setText("บันทึกการตั้งค่าแล้ว")
 
     # ---------- จับภาพและแปล ----------
     def start_capture(self, for_watch=False):
@@ -798,7 +822,7 @@ class MainWindow(QWidget):
             hide_frame=self.frame_btn.isChecked())
         if not self.isMinimized():
             self.cfg["geometry"] = [g.x(), g.y(), g.width(), g.height()]
-        save_config(self.cfg)
+        return save_config(self.cfg)
 
     def closeEvent(self, e):
         self.stop_watch()

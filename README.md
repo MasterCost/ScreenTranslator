@@ -1,4 +1,4 @@
-# ScreenTranslator-
+# ScreenTranslator
 แปลภาษาจากภาพหน้าจอ
 
 โหลด .exe ได้ที่ Google Drive นี้

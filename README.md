@@ -2,7 +2,7 @@
 แปลภาษาจากภาพหน้าจอ
 
 โหลด .exe ได้ที่ Google Drive นี้
-https://drive.google.com/file/d/1LFm06vXqbF4tv0WHH2fGuT9cXAkgFDHG/view?usp=drive_link
+https://drive.google.com/file/d/1WIANXwvh2rZDFBrZv8FrRkPK-USQLy-I/view?usp=sharing
 
 โปรแกรมแปลภาษาจากภาพหน้าจอ (Windows 10/11)
 
@@ -48,6 +48,8 @@ https://drive.google.com/file/d/1LFm06vXqbF4tv0WHH2fGuT9cXAkgFDHG/view?usp=drive
   จึงอาจถูกจำกัดหรือเลิกใช้ได้ในอนาคต
 - API key เก็บเป็นข้อความธรรมดาในไฟล์ config.json อย่าส่งไฟล์นี้ให้คนอื่น
 - ถ้าเปิดแล้วไม่ขึ้นอะไร ให้เปิด Command Prompt ในโฟลเดอร์นี้แล้วพิมพ์ py translator.py เพื่อดูข้อความผิดพลาด
+- ตำแหน่งที่เก็บ ข้อมูล API Key และ ข้อมูลต่างๆ
+    C:\Users\<ชื่อผู้ใช้ของคุณ>\AppData\Roaming\ScreenTranslator\config.json
 
 Note
 - ถ้าคุณ โหลด .exe ไป คุณจำเป็นต้องไป โหลดโมเดลในการอ่านภาพเป็นตัวหนังสือด้วยจากลิ้งนี้ Tesseract OCR (ตัวอ่านข้อความจากภาพ)
